@@ -1,0 +1,6 @@
+@FinDocIntake.Api_HostAddress = http://localhost:5294
+
+GET {{FinDocIntake.Api_HostAddress}}/config-check/
+Accept: application/json
+
+###
