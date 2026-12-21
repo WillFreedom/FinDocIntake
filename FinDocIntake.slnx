@@ -8,6 +8,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="FinDocIntake.Domain/FinDocIntake.Domain.csproj" />
     <Project Path="src/FinDocIntake.Api/FinDocIntake.Api.csproj" />
   </Folder>
   <Folder Name="/tests/" />
