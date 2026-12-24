@@ -8,4 +8,5 @@ public class Account
     public required string BaseCurrency { get; set; }
     public DateOnly OpenedOn { get; set; }
     public DateTime CreatedAtUtc { get; set; }
+    public DateOnly? ClosedOn { get; set; }
 }

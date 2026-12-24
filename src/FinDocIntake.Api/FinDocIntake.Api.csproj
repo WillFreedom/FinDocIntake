@@ -8,4 +8,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\FinDocIntake.Infrastructure\FinDocIntake.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

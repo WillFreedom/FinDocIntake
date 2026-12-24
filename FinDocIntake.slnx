@@ -12,4 +12,5 @@
     <Project Path="src/FinDocIntake.Api/FinDocIntake.Api.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Project Path="FinDocIntake.Infrastructure/FinDocIntake.Infrastructure.csproj" />
 </Solution>
