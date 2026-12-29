@@ -9,4 +9,6 @@ public class Account
     public DateOnly OpenedOn { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateOnly? ClosedOn { get; set; }
+
+    public ICollection<Transaction> Transactions { get; } = [];
 }

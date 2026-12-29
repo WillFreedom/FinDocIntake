@@ -11,6 +11,7 @@ public static class AccountEndpoints
 
         group.MapGet("/", async (FinDocIntakeDbContext db, CancellationToken ct) =>
         await db.Accounts
+        .Include(a => a.Transactions)
         .AsNoTracking()
         .OrderBy(a => a.AccountNumber)
         .ToListAsync(ct));

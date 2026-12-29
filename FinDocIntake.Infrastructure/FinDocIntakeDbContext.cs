@@ -10,6 +10,8 @@ namespace FinDocIntake.Infrastructure
     {
         public DbSet<Account> Accounts => Set<Account>();
 
+        public DbSet<Transaction> Transactions => Set<Transaction>();
+
         public FinDocIntakeDbContext(DbContextOptions<FinDocIntakeDbContext> dbContextOptions)
             : base(dbContextOptions)
         {
@@ -31,7 +33,43 @@ namespace FinDocIntake.Infrastructure
                 .IsFixedLength()
                 .IsUnicode(false);
             });
-            
+
+            modelBuilder.Entity<Transaction>(transaction =>
+            {
+
+                transaction.ComplexProperty(t => t.Amount, money =>
+                {
+                    money.Property(m => m.Amount)
+                        .HasColumnName("Amount")
+                        .HasPrecision(19, 4);
+
+                    money.Property(m => m.Currency)
+                        .HasColumnName("Currency")
+                        .HasMaxLength(3)
+                        .IsFixedLength()
+                        .IsUnicode(false);
+                });
+
+                transaction.Ignore(t => t.SignedAmount);
+
+                transaction.Property(t => t.TransactionType)
+                .HasConversion(
+                    type => ((char)type).ToString(),
+                    value => (TransactionType)value[0])
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+                transaction.Property(t => t.ExternalReference)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                transaction.HasOne<Account>()
+                    .WithMany(a => a.Transactions)
+                    .HasForeignKey(t => t.AccountId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
         }
     }
 }
