@@ -1,5 +1,10 @@
-﻿namespace FinDocIntake.Api.Contracts;
+﻿using System.ComponentModel.DataAnnotations;
 
-public record CreateTransactionRequest(string Type, decimal Amount,
-    string Currency, string ExternalReference, DateOnly ValueDate);
+namespace FinDocIntake.Api.Contracts;
 
+public record CreateTransactionRequest(
+    [Required] string Type,
+    [Range(0.0001, 999_999_999_999)] decimal Amount,
+    [Required, RegularExpression("^[A-Z]{3}$")] string Currency,
+    [Required, StringLength(50)] string ExternalReference,
+    [Required] DateOnly? ValueDate);

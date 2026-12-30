@@ -4,3 +4,86 @@ GET {{FinDocIntake.Api_HostAddress}}/config-check/
 Accept: application/json
 
 ###
+
+POST http://localhost:5294/accounts/ACC-0005/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000.00,
+  "currency": "USD",
+  "externalReference": "EXT-5001",
+  "valueDate": "2026-12-30"
+}
+
+###
+POST http://localhost:5294/accounts/ACC-0005/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000.00,
+  "currency": "USD",
+  "externalReference": "EXT-5002",
+  "valueDate": "2026-12-30"
+}
+
+### Test 1: negative amount
+POST http://localhost:5294/accounts/ACC-0005/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": -1000,
+  "currency": "USD",
+  "externalReference": "EXT-9001",
+  "valueDate": "2026-12-30"
+}
+
+### Test 2: Empty external reference
+POST http://localhost:5294/accounts/ACC-0005/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000,
+  "currency": "USD",
+  "externalReference": "",
+  "valueDate": "2026-12-30"
+}
+
+### Test 3: Account that doesn't exists
+POST http://localhost:5294/accounts/ACC-0099/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000,
+  "currency": "USD",
+  "externalReference": "EXT-9003",
+  "valueDate": "2026-12-30"
+}
+
+
+### Test 4: Closed account
+POST http://localhost:5294/accounts/ACC-0003/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000,
+  "currency": "USD",
+  "externalReference": "EXT-9004",
+  "valueDate": "2026-12-30"
+}
+
+### Test 5: Empty Value Date
+POST http://localhost:5294/accounts/ACC-0005/transactions
+Content-Type: application/json
+
+{
+  "type": "Credit",
+  "amount": 1000,
+  "currency": "USD",
+  "externalReference": "EXT-9005"
+}

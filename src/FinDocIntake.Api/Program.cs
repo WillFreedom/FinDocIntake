@@ -14,6 +14,8 @@ var connectionString = builder.Configuration.GetConnectionString("FinDocIntake")
 builder.Services.AddDbContext<FinDocIntakeDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+builder.Services.AddValidation();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -69,13 +69,15 @@ public static class AccountEndpoints
         FinDocIntakeDbContext db,
         CancellationToken ct) =>
         {
-            var accountId = await db.Accounts
-                .Where(a => a.AccountNumber == accountNumber)
-                .Select(a => (long?)a.AccountId)
-                .SingleOrDefaultAsync(ct);
+            var account = await db.Accounts
+            .Where(a => a.AccountNumber == accountNumber)
+            .Select(a => new { a.AccountId, a.ClosedOn })
+            .SingleOrDefaultAsync(ct);
 
-            if (accountId is null)
+            if (account is null)
                 return Results.NotFound();
+            if (account.ClosedOn is not null)
+                return Results.Conflict($"Account '{accountNumber}' is closed.");
 
             TransactionType? type = request.Type switch
             {
@@ -89,11 +91,11 @@ public static class AccountEndpoints
 
             var transaction = new Transaction
             {
-                AccountId = accountId.Value, 
+                AccountId = account.AccountId, 
                 Amount = new Money (request.Amount, request.Currency),
                 ExternalReference = request.ExternalReference,
                 TransactionType = type.Value,
-                ValueDate = request.ValueDate
+                ValueDate = request.ValueDate!.Value
             };
 
             db.Transactions.Add(transaction);
