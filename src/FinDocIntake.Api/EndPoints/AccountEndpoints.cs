@@ -1,6 +1,7 @@
 ﻿using FinDocIntake.Api.Contracts;
 using FinDocIntake.Domain;
 using FinDocIntake.Infrastructure;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinDocIntake.Api.Endpoints;
@@ -60,6 +61,62 @@ public static class AccountEndpoints
                 .ToListAsync(ct);
 
             return Results.Ok(transactions);
+        });
+
+        group.MapPost("/{accountNumber}/transactions", async (
+        string accountNumber,
+        CreateTransactionRequest request,
+        FinDocIntakeDbContext db,
+        CancellationToken ct) =>
+        {
+            var accountId = await db.Accounts
+                .Where(a => a.AccountNumber == accountNumber)
+                .Select(a => (long?)a.AccountId)
+                .SingleOrDefaultAsync(ct);
+
+            if (accountId is null)
+                return Results.NotFound();
+
+            TransactionType? type = request.Type switch
+            {
+                "Credit" => TransactionType.Credit,
+                "Debit" => TransactionType.Debit,
+                _ => null
+            };
+
+            if (type is null)
+                return Results.BadRequest("Type must be 'Credit' or 'Debit'.");
+
+            var transaction = new Transaction
+            {
+                AccountId = accountId.Value, 
+                Amount = new Money (request.Amount, request.Currency),
+                ExternalReference = request.ExternalReference,
+                TransactionType = type.Value,
+                ValueDate = request.ValueDate
+            };
+
+            db.Transactions.Add(transaction);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                return Results.Conflict(
+                    $"A transaction with reference '{request.ExternalReference}' already exists for this account.");
+            }
+
+            var response = new TransactionResponse(
+                transaction.ExternalReference,
+                transaction.TransactionType.ToString(),
+                transaction.Amount.Amount,
+                transaction.Amount.Currency,
+                transaction.ValueDate,
+                transaction.SignedAmount.Amount);
+
+            return Results.Created($"/accounts/{accountNumber}/transactions", response);
         });
     }
 }

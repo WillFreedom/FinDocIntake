@@ -64,6 +64,9 @@ namespace FinDocIntake.Infrastructure
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                transaction.Property(t => t.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
                 transaction.HasOne<Account>()
                     .WithMany(a => a.Transactions)
                     .HasForeignKey(t => t.AccountId)
